@@ -1,6 +1,3 @@
-# This part of my project is a validation file, here my pilot checks whether the uploaded file is in the correct format or not, is it empty or not etcc...after all the validation and checking it returns a pandas dataframe which we can use later in our project
-
-
 import pandas as pd
 
 class DatasetError(Exception):

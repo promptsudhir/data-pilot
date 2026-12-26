@@ -1,5 +1,5 @@
-
 import pandas as pd
+
 def dataset_overview(df):
     return{
         "rows" : df.shape[0],
@@ -47,8 +47,6 @@ def profile_dataset(df):
         "duplicates" : duplicate_summary(df),
         "statistics" : numerical_statistics(df),
         "categorical" : categorical_statistics(df)
-
-
     }
 
 
