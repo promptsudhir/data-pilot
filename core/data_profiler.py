@@ -4,7 +4,7 @@ def dataset_overview(df):
     return{
         "rows" : df.shape[0],
         "columns" : df.shape[1],
-        "null_values " : df.isnull().sum().sum()
+        "null_values " :int( df.isnull().sum().sum())
     }
     
 def column_information(df):
@@ -16,7 +16,7 @@ def column_information(df):
 def duplicate_summary(df):
     return{
         "duplicate_rows" : int(df.duplicated().sum()),
-        "duplicate_percentage" : df.duplicated().mean()*100
+        "duplicate_percentage" :int (df.duplicated().mean()*100)
     }
 
 def numerical_statistics(df):
@@ -24,7 +24,7 @@ def numerical_statistics(df):
         "description" : df.describe()
     }
 
-def categorial_statistics(df):
+def categorical_statistics(df):
     categorial_columns = df.select_dtypes(include = ["object","bool", "category"])
     statistics = {}
 
@@ -32,6 +32,24 @@ def categorial_statistics(df):
         frequency = categorial_columns[column].value_counts()
 
         statistics[column] = {
+            "unique_values" :int(categorial_columns[column].nunique()),
+            "most_frequent" : frequency.index[0] if not frequency.empty else None,
+            "frequency" : frequency.to_dict()
 
         }
-        
+    return statistics
+
+
+def profile_dataset(df):
+    profile = {
+        "overview": dataset_overview(df),
+        "columns" : column_information(df),
+        "duplicates" : duplicate_summary(df),
+        "statistics" : numerical_statistics(df),
+        "categorical" : categorical_statistics(df)
+
+
+    }
+
+
+    return profile
