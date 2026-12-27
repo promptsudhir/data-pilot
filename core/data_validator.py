@@ -31,3 +31,41 @@ def duplicate_columns_check(df):
         "duplicates" : duplicates,
         "has_duplicates" : len(duplicates) > 0
     }
+
+def constant_column_check(df):
+    constant_columns = []
+    for column in df.columns:
+        if df[column].nunique() == 1:
+            constant_columns.append(column)
+
+    return{
+        "constant_colummns" : constant_columns,
+        "has_constant_columns" : len(constant_columns)>0
+    }   
+
+
+def empty_columns_check(df):
+    empty_columns = []
+
+    for column in df.columns:
+        if df[column].isna().all():
+            empty_columns.append(column)
+    return {
+        "empty_columns" : empty_columns,
+        "has_empty_columns": len(empty_columns)>0
+    }        
+
+def missing_values_check(df):
+    missing_value_columns = []
+    for column in df.columns:
+        if df[column].isna().any():
+            missing_value_columns.append(column)
+
+    number_of_missing_values = df[missing_value_columns].isna().sum()
+    missing_percentage = number_of_missing_values/len(df) * 100
+           
+    return {
+        "missing_value-columns" : missing_value_columns,
+        "number_of_missing_values" :number_of_missing_values.to_dict(),
+        "missing_percentage" : missing_percentage.to_dict()
+    }
