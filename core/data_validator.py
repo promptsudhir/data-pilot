@@ -69,3 +69,29 @@ def missing_values_check(df):
         "number_of_missing_values" :number_of_missing_values.to_dict(),
         "missing_percentage" : missing_percentage.to_dict()
     }
+
+def target_column_check(df, target_column):
+    errors = []
+    warnings = []
+
+    if target_column in df.columns:
+        if df[target_column].isna().any():
+            warnings.append("Target column has missing values")
+        if df[target_column].nunique()==1:
+            errors.append("Target column has constant values")
+    else:
+        errors.append("Target column does not exist in the dataset")       
+
+
+    return {
+        "target_column" : target_column,
+        "exists" : target_column in df.columns,
+        "has_missing_values" : df[target_column].isna().any() if target_column in df.columns else False,
+        "is_constant" : df[target_column].nunique() == 1 if target_column in df.columns else False,
+        'errors' : errors,
+        "warnings" : warnings
+
+    }
+
+    
+    
