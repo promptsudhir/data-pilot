@@ -93,5 +93,21 @@ def target_column_check(df, target_column):
 
     }
 
+def validate_dataset(df , target_column = None):
+    error_1 = dataset_size_check(df)["errors"]
+    error_2 = duplicate_columns_check(df)["errors"]
+    error_3 = constant_column_check(df)["errors"]
+    error_4 = empty_columns_check(df)["errors"]
+    error_5 = target_column_check(df)["errors"]
+    all_errors = all_errors.extend(error_1,error_2,error_3,error_4,error_5)
+
+    return {
+        "all_errors" : all_errors
+    }
+
     
+
+
+
+
     
