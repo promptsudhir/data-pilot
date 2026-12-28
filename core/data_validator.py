@@ -26,57 +26,96 @@ def dataset_size_check(df):
     }    
 
 def duplicate_columns_check(df):
+    warnings = []
+    recommendations = []
+    errors = []
     duplicates = df.columns[df.columns.duplicated()].tolist()
+    if len(duplicates)>0:
+        warnings.append("Duplicate columns found")
+        recommendations.append("Try removing the duplicate columns")
     return {
         "duplicates" : duplicates,
-        "has_duplicates" : len(duplicates) > 0
+        "has_duplicates" : len(duplicates) > 0,
+        "errors": errors,
+        "warnings" : warnings,
+        "recommendations" : recommendations
     }
 
 def constant_column_check(df):
     constant_columns = []
+    errors = []
+    warnings = []
+    recommendations = []
+
     for column in df.columns:
         if df[column].nunique() == 1:
             constant_columns.append(column)
-
+            warnings.append(f"{column} has constant values")  
+            recommendations.append(f"Try removing {column}before processing")
     return{
-        "constant_colummns" : constant_columns,
-        "has_constant_columns" : len(constant_columns)>0
+        "constant_columns" : constant_columns,
+        "has_constant_columns" : len(constant_columns)>0,
+        "errors" : errors,
+        "warnings" : warnings,
+        "recommendations" : recommendations
+
+
     }   
 
 
 def empty_columns_check(df):
     empty_columns = []
+    errors = []
+    warnings = []
+    recommendations = []
 
     for column in df.columns:
         if df[column].isna().all():
             empty_columns.append(column)
+            warnings.append(f"{column} has NO values")
+            recommendations.append(f"Try adding values or remove the column {column}")
+
     return {
         "empty_columns" : empty_columns,
-        "has_empty_columns": len(empty_columns)>0
+        "has_empty_columns": len(empty_columns)>0,
+        "errors" : errors,
+        "warnings" : warnings,
+        "recommendations" : recommendations
     }        
 
 def missing_values_check(df):
+    errors = []
+    warnings = []
+    recommendations = []
     missing_value_columns = []
     for column in df.columns:
         if df[column].isna().any():
-            missing_value_columns.append(column)
+             warnings.append(f"{column} has missing values")
+             recommendations.append(f"Try adding values to {column}before processing")
+             missing_value_columns.append(column)
 
     number_of_missing_values = df[missing_value_columns].isna().sum()
     missing_percentage = number_of_missing_values/len(df) * 100
            
     return {
-        "missing_value-columns" : missing_value_columns,
+        "missing_value_columns" : missing_value_columns,
         "number_of_missing_values" :number_of_missing_values.to_dict(),
-        "missing_percentage" : missing_percentage.to_dict()
+        "missing_percentage" : missing_percentage.to_dict(),
+        "errors" : errors,
+        "warnings" : warnings,
+        "recommendations" : recommendations
+
     }
 
 def target_column_check(df, target_column):
     errors = []
     warnings = []
+    recommendations = []
 
     if target_column in df.columns:
         if df[target_column].isna().any():
             warnings.append("Target column has missing values")
+            recommendations.append(f"Try adding values in {target_column}")
         if df[target_column].nunique()==1:
             errors.append("Target column has constant values")
     else:
@@ -89,22 +128,61 @@ def target_column_check(df, target_column):
         "has_missing_values" : df[target_column].isna().any() if target_column in df.columns else False,
         "is_constant" : df[target_column].nunique() == 1 if target_column in df.columns else False,
         'errors' : errors,
-        "warnings" : warnings
+        "warnings" : warnings,
+        "recommendations" : recommendations
 
     }
 
 def validate_dataset(df , target_column = None):
-    error_1 = dataset_size_check(df)["errors"]
-    error_2 = duplicate_columns_check(df)["errors"]
-    error_3 = constant_column_check(df)["errors"]
-    error_4 = empty_columns_check(df)["errors"]
-    error_5 = target_column_check(df)["errors"]
-    all_errors = all_errors.extend(error_1,error_2,error_3,error_4,error_5)
+    all_errors = []
+    all_warnings = []
+    all_recommendations = []
+    if target_column is not None:
+        result_1= target_column_check(df,target_column)
+        all_errors.extend(result_1["errors"]) 
+        all_warnings.extend(result_1["warnings"])
+        all_recommendations.extend(result_1["recommendations"])
 
+
+    result_2 = dataset_size_check(df)
+    all_errors.extend(result_2["errors"])    
+    all_recommendations.extend(result_2["recommendations"])
+    all_warnings.extend(result_2["warnings"])
+
+    result_3 = duplicate_columns_check(df)
+    all_errors.extend(result_3["errors"])
+    all_warnings.extend(result_3["warnings"])
+    all_recommendations.extend(result_3["recommendations"])
+
+    result_4 = constant_column_check(df)
+    all_errors.extend(result_4["errors"])
+    all_warnings.extend(result_4["warnings"]) 
+    all_recommendations.extend(result_4["recommendations"])
+
+    result_5 = empty_columns_check(df)
+    all_errors.extend(result_5["errors"])
+    all_warnings.extend(result_5["warnings"]) 
+    all_recommendations.extend(result_5["recommendations"])
+
+    result_6 = missing_values_check(df)
+    all_errors.extend(result_6["errors"])
+    all_warnings.extend(result_6["warnings"]) 
+    all_recommendations.extend(result_6["recommendations"])
+    
+
+    
     return {
-        "all_errors" : all_errors
-    }
+            "all_errors": all_errors,
+            "all_warnings": all_warnings,
+            "all_recommendations": all_recommendations,
 
+        
+        
+    }
+        
+
+
+ 
     
 
 
