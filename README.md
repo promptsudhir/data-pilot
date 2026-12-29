@@ -7,7 +7,12 @@ core/
 ├── data_loader.py
 ├── data_profiler.py
 ├── data_validator.py
-├── test_profiler.py
+├── target_detector.py
+data/
+└──raw/
+    └──datapilot_vali
+test/
+└── test_target_detector.py
 └── test_validator.py
 ```
 
