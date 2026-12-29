@@ -19,6 +19,8 @@ def dataset_size_check(df):
         recommendations.append("Consider addding more data before Training.")
 
     return {
+        "rows" : rows,
+        "columns" : columns,
         "errors" : errors,
         "warnings" : warnings,
         "recommendations" : recommendations
@@ -172,12 +174,39 @@ def validate_dataset(df , target_column = None):
 
     
     return {
-            "all_errors": all_errors,
-            "all_warnings": all_warnings,
-            "all_recommendations": all_recommendations,
+    "all_errors": all_errors,
+    "all_warnings": all_warnings,
+    "all_recommendations": all_recommendations,
 
-        
-        
+    "details": {
+        "dataset_size": {
+            "rows": result_2["rows"],
+            "columns": result_2["columns"]
+        },
+
+        "duplicate_columns": {
+            "columns": result_3["duplicates"],
+            "has_duplicates": result_3["has_duplicates"]
+        },
+
+        "constant_columns": {
+            "columns": result_4["constant_columns"],
+            "has_constant_columns": result_4["has_constant_columns"]
+        },
+
+        "empty_columns": {
+            "columns": result_5["empty_columns"],
+            "has_empty_columns": result_5["has_empty_columns"]
+        },
+
+        "missing_values": {
+            "columns": result_6["missing_value_columns"],
+            "counts": result_6["number_of_missing_values"],
+            "percentages": result_6["missing_percentage"]
+        },
+
+        "target_column": result_1 if target_column is not None else None
+        }
     }
         
 
