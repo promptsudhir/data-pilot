@@ -14,7 +14,7 @@ def dataset_size_check(df):
         errors.append("Dataset must contain atleast 2 columns.")                 
 
     if 0 < rows < 100:
-        warnings.append("This dataset has ver few records.")
+        warnings.append("This dataset has few records.")
 
         recommendations.append("Consider addding more data before Training.")
 
@@ -53,7 +53,7 @@ def constant_column_check(df):
         if df[column].nunique() == 1:
             constant_columns.append(column)
             warnings.append(f"{column} has constant values")  
-            recommendations.append(f"Try removing {column}before processing")
+            recommendations.append(f"Try removing {column} before processing")
     return{
         "constant_columns" : constant_columns,
         "has_constant_columns" : len(constant_columns)>0,
@@ -93,7 +93,7 @@ def missing_values_check(df):
     for column in df.columns:
         if df[column].isna().any():
              warnings.append(f"{column} has missing values")
-             recommendations.append(f"Try adding values to {column}before processing")
+             recommendations.append(f"Try adding values to {column} before processing")
              missing_value_columns.append(column)
 
     number_of_missing_values = df[missing_value_columns].isna().sum()
@@ -205,8 +205,13 @@ def validate_dataset(df , target_column = None):
             "percentages": result_6["missing_percentage"]
         },
 
-        "target_column": result_1 if target_column is not None else None
-        }
+        "target_column": {
+        "name": result_1["target_column"],
+        "exists": result_1["exists"],
+        "has_missing_values": result_1["has_missing_values"],
+        "is_constant": result_1["is_constant"]
+        }   if target_column is not None else None
+      }
     }
         
 
