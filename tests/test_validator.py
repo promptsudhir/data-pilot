@@ -1,5 +1,5 @@
 import pandas as pd
-from core.data_validator import dataset_size_check,duplicate_columns_check, constant_column_check,empty_columns_check, missing_values_check, target_column_check
+from core.data_validator import dataset_size_check,duplicate_columns_check, constant_column_check,empty_columns_check, missing_values_check, target_column_check,validate_dataset
 
 
 def test_dataset_size_check_normal():
@@ -127,3 +127,140 @@ def test_target_column_exists_check():
 
     result = target_column_check(df, target_column = "score")
     assert result["errors"] == ["Target column does not exist in the dataset"]
+
+
+
+def test_dataset_size_zero_columns():
+    df = pd.DataFrame(index=range(10))
+
+    result = dataset_size_check(df)
+
+    assert result["columns"] == 0
+    assert result["errors"] == [
+        "Dataset must contain atleast 2 columns."
+    ]
+
+
+def test_duplicate_columns_multiple_duplicates():
+    df = pd.DataFrame(
+        [[20, 30, 40, 50]],
+        columns=["Age", "Score", "Age", "Score"]
+    )
+
+    result = duplicate_columns_check(df)
+
+    assert result["duplicates"] == ["Age", "Score"]
+    assert result["has_duplicates"] is True
+
+
+def test_constant_column_all_missing():
+    df = pd.DataFrame({
+        "Age": [20, 21, 22],
+        "Score": [None, None, None]
+    })
+
+    result = constant_column_check(df)
+
+    assert result["constant_columns"] == []
+    assert result["has_constant_columns"] is False
+
+
+def test_constant_column_with_missing_values():
+    df = pd.DataFrame({
+        "Age": [20, 21, 22],
+        "Score": [5, 5, None]
+    })
+
+    result = constant_column_check(df)
+
+    assert result["constant_columns"] == ["Score"]
+    assert result["has_constant_columns"] is True
+
+
+def test_empty_columns_zero_rows():
+    df = pd.DataFrame({
+        "Age": [],
+        "Score": []
+    })
+
+    result = empty_columns_check(df)
+
+    assert result["empty_columns"] == []
+    assert result["has_empty_columns"] is False
+
+
+def test_missing_values_empty_dataset():
+    df = pd.DataFrame({
+        "Age": [],
+        "Score": []
+    })
+
+    result = missing_values_check(df)
+
+    assert result["missing_value_columns"] == []
+    assert result["number_of_missing_values"] == {}
+    assert result["missing_percentage"] == {}
+
+
+def test_missing_values_no_missing_values():
+    df = pd.DataFrame({
+        "Age": [20, 21, 22],
+        "Score": [50, 60, 70]
+    })
+
+    result = missing_values_check(df)
+
+    assert result["missing_value_columns"] == []
+    assert result["number_of_missing_values"] == {}
+    assert result["missing_percentage"] == {}
+
+
+def test_target_column_all_missing():
+    df = pd.DataFrame({
+        "Age": [20, 21, 22],
+        "Score": [None, None, None]
+    })
+
+    result = target_column_check(df, "Score")
+
+    assert result["exists"] is True
+    assert result["has_missing_values"] is True
+    assert result["is_constant"] is False
+    assert result["warnings"] == [
+        "Target column has missing values"
+    ]
+    assert result["errors"] == [
+        "Target column has no usable values"
+    ]
+
+
+def test_target_column_constant_with_missing_values():
+    df = pd.DataFrame({
+        "Age": [20, 21, 22],
+        "Score": [5, 5, None]
+    })
+
+    result = target_column_check(df, "Score")
+
+    assert result["has_missing_values"] is True
+    assert result["is_constant"] is True
+    assert result["errors"] == [
+        "Target column has constant values"
+    ]
+
+
+def test_validate_dataset_with_duplicate_columns():
+    df = pd.DataFrame(
+        [
+            [20, 50, 30],
+            [21, 60, 40],
+            [22, 70, 50]
+        ],
+        columns=["Age", "Score", "Age"]
+    )
+
+    result = validate_dataset(df)
+
+    assert "Duplicate columns found" in result["all_warnings"]
+    assert result["details"]["duplicate_columns"]["has_duplicates"] is True
+    assert result["details"]["duplicate_columns"]["columns"] == ["Age"]
